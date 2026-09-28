@@ -35,12 +35,44 @@ def retrieve_phone_code(driver) -> str:
 
 
 class UrbanRoutesPage:
+    """Localizadores"""
     from_field = (By.ID, 'from')
     to_field = (By.ID, 'to')
+    ask_for_taxi_button = (By.XPATH, "//button[contains(text(), 'Pedir un taxi')]")
+
+    """Tarifa Comfort"""
+    comfort_tariff = (By.XPATH, "//div[contains(text(), 'Comfort')]")
+
+    """Teléfono"""
+    phone_field_button = (By.CLASS_NAME, 'np-text')
+    phone_input_field = (By.ID, 'phone')
+    phone_next_button = (By.XPATH, "//button[contains(text(), 'Siguiente')]")
+    sms_code_field = (By.ID, 'code')
+    sms_confirm_button = (By.XPATH, "//button[contains(text(), 'Confirmar')]")
+
+    """Método de pago"""
+    payment_method_button = (By.CLASS_NAME, 'pp-text')
+    add_card_button = (By.XPATH, "//div[contains(text(), 'Agregar tarjeta')]")
+    card_number_field = (By.ID, 'number')
+    # Se especifica la ruta exacta del CVV para evitar conflictos con el campo de SMS
+    card_code_field = (By.XPATH, "//div[@class='card-code-input']//input[@id='code']")
+    link_card_button = (By.XPATH, "//button[contains(text(), 'Enlazar')]")
+    close_payment_modal_button = (By.XPATH, "//div[@class='payment-picker']//button[@class='close-button']")
+
+    """Extras"""
+    message_for_driver_field = (By.ID, 'comment')
+    blanket_and_tissues_checkbox = (By.XPATH, "//div[contains(text(), 'Manta y pañuelos')]/following-sibling::div//span[@class='slider round']")
+    ice_cream_plus_button = (By.XPATH, "//div[contains(text(), 'Helado')]/following-sibling::div//div[@class='counter-plus']")
+    ice_cream_counter = (By.XPATH, "//div[contains(text(), 'Helado')]/following-sibling::div//div[@class='counter-value']")
+
+    """Solicitar y esperar taxi"""
+    book_taxi_button = (By.XPATH, "//button[contains(@class, 'smart-button')]")
+    driver_info_modal = (By.CLASS_NAME, 'order-header-title')
 
     def __init__(self, driver):
         self.driver = driver
 
+    """Métodos de interacción"""
     def set_from(self, from_address):
         self.driver.find_element(*self.from_field).send_keys(from_address)
 
@@ -53,10 +85,93 @@ class UrbanRoutesPage:
     def get_to(self):
         return self.driver.find_element(*self.to_field).get_property('value')
 
+    def set_route(self, from_address, to_address):
+        self.set_from(from_address)
+        self.set_to(to_address)
+
+    def click_ask_for_taxi(self):
+        WebDriverWait(self.driver, 10).until(
+            expected_conditions.element_to_be_clickable(self.ask_for_taxi_button)
+        ).click()
+
+    def select_comfort_tariff(self):
+        WebDriverWait(self.driver, 10).until(
+            expected_conditions.element_to_be_clickable(self.comfort_tariff)
+        ).click()
+
+    def click_phone_field(self):
+        self.driver.find_element(*self.phone_field_button).click()
+
+    def set_phone_number(self, phone_number):
+        WebDriverWait(self.driver, 10).until(
+            expected_conditions.visibility_of_element_located(self.phone_input_field)
+        ).send_keys(phone_number)
+
+    def click_next_phone(self):
+        self.driver.find_element(*self.phone_next_button).click()
+
+    def set_sms_code(self, code):
+        WebDriverWait(self.driver, 10).until(
+            expected_conditions.visibility_of_element_located(self.sms_code_field)
+        ).send_keys(code)
+
+    def click_confirm_phone(self):
+        self.driver.find_element(*self.sms_confirm_button).click()
+
+    def click_payment_method(self):
+        self.driver.find_element(*self.payment_method_button).click()
+
+    def click_add_card(self):
+        WebDriverWait(self.driver, 10).until(
+            expected_conditions.element_to_be_clickable(self.add_card_button)
+        ).click()
+
+    def set_card_number(self, card_number):
+        WebDriverWait(self.driver, 10).until(
+            expected_conditions.visibility_of_element_located(self.card_number_field)
+        ).send_keys(card_number)
+
+    def set_card_code(self, card_code):
+        cvv_input = self.driver.find_element(*self.card_code_field)
+        cvv_input.send_keys(card_code)
+        """Se cambia el enfoque usando la tecla TAB para habilitar el botón 'Enlazar'"""
+        cvv_input.send_keys(Keys.TAB)
+
+    def click_link_card(self):
+        self.driver.find_element(*self.link_card_button).click()
+
+    def click_close_payment_modal(self):
+        WebDriverWait(self.driver, 10).until(
+            expected_conditions.element_to_be_clickable(self.close_payment_modal_button)
+        ).click()
+
+    def set_message_for_driver(self, message):
+        self.driver.find_element(*self.message_for_driver_field).send_keys(message)
+
+    def click_blanket_and_tissues(self):
+        self.driver.find_element(*self.blanket_and_tissues_checkbox).click()
+
+    def add_ice_creams(self, count):
+        for _ in range(count):
+            self.driver.find_element(*self.ice_cream_plus_button).click()
+
+    def get_ice_cream_count(self):
+        return self.driver.find_element(*self.ice_cream_counter).text
+
+    def click_book_taxi(self):
+        self.driver.find_element(*self.book_taxi_button).click()
+
+    def wait_for_driver_assignment(self):
+        """Esta acción requiere un wait explícito largo porque la búsqueda del conductor toma tiempo"""
+        """Esperamos que el modal de búsqueda cambie y muestre el texto de cuenta regresiva (ej. 'En 4 min')."""
+        WebDriverWait(self.driver, 40).until(
+            expected_conditions.text_to_be_present_in_element(self.driver_info_modal, "min")
+        )
+        return self.driver.find_element(*self.driver_info_modal).text
+
 
 
 class TestUrbanRoutes:
-
     driver = None
 
     @classmethod
@@ -66,6 +181,9 @@ class TestUrbanRoutes:
         capabilities = DesiredCapabilities.CHROME
         capabilities["goog:loggingPrefs"] = {'performance': 'ALL'}
         cls.driver = webdriver.Chrome(desired_capabilities=capabilities)
+        cls.driver.maximize_window()
+        cls.driver.implicitly_wait(10)
+
 
     def test_set_route(self):
         self.driver.get(data.urban_routes_url)
@@ -75,6 +193,67 @@ class TestUrbanRoutes:
         routes_page.set_route(address_from, address_to)
         assert routes_page.get_from() == address_from
         assert routes_page.get_to() == address_to
+
+    def test_select_comfort_tariff(self):
+        routes_page = UrbanRoutesPage(self.driver)
+        routes_page.click_ask_for_taxi()
+        routes_page.select_comfort_tariff()
+        """Comprueba de forma sencilla que la tarifa Comfort contiene la clase 'active'"""
+        comfort_element = self.driver.find_element(*routes_page.comfort_tariff)
+        assert "active" in comfort_element.find_element(By.XPATH, "..").get_attribute("class")
+
+    def test_fill_phone_number(self):
+        routes_page = UrbanRoutesPage(self.driver)
+        routes_page.click_phone_field()
+        routes_page.set_phone_number(data.phone_number)
+        routes_page.click_next_phone()
+
+        sms_code = retrieve_phone_code(self.driver)
+        routes_page.set_sms_code(sms_code)
+        routes_page.click_confirm_phone()
+
+        """Validar que el número se haya agregado exitosamente leyendo el texto actual"""
+        phone_displayed = self.driver.find_element(*routes_page.phone_field_button).text
+        assert data.phone_number in phone_displayed
+
+    def test_add_credit_card(self):
+        routes_page = UrbanRoutesPage(self.driver)
+        routes_page.click_payment_method()
+        routes_page.click_add_card()
+        routes_page.set_card_number(data.card_number)
+        routes_page.set_card_code(data.card_code)
+        routes_page.click_link_card()
+        routes_page.click_close_payment_modal()
+
+        """Validar que 'Tarjeta' ahora figura como método de pago seleccionado"""
+        payment_displayed = self.driver.find_element(*routes_page.payment_method_button).text
+        assert payment_displayed == "Tarjeta"
+
+    def test_write_message_for_driver(self):
+        routes_page = UrbanRoutesPage(self.driver)
+        routes_page.set_message_for_driver(data.message_for_driver)
+        current_message = self.driver.find_element(*routes_page.message_for_driver_field).get_property('value')
+        assert current_message == data.message_for_driver
+
+    def test_order_blanket_and_tissues(self):
+        routes_page = UrbanRoutesPage(self.driver)
+        routes_page.click_blanket_and_tissues()
+        """Verificar que el input nativo que maneja el slider esté en estado 'checked'"""
+        checkbox_input = self.driver.find_element(By.XPATH, "//div[contains(text(),'Manta y pañuelos')]/following-sibling::div//input")
+        assert checkbox_input.is_selected()
+
+    def test_order_2_ice_creams(self):
+        routes_page = UrbanRoutesPage(self.driver)
+        routes_page.add_ice_creams(2)
+        assert routes_page.get_ice_cream_count() == '2'
+
+    def test_book_taxi_and_wait_for_driver(self):
+        routes_page = UrbanRoutesPage(self.driver)
+        routes_page.click_book_taxi()
+
+        """Paso opcional: Esperar a que el modal cambie al estado de información del conductor"""
+        driver_status_text = routes_page.wait_for_driver_assignment()
+        assert "min" in driver_status_text
 
 
     @classmethod

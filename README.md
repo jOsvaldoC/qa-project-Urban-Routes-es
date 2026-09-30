@@ -1,31 +1,36 @@
-# Pruebas Automatizadas para Urban Routes
+# Proyecto de Pruebas Automatizadas - Urban Routes
 
-## Descripción del Proyecto
-Este proyecto contiene una suite de pruebas automatizadas para la aplicación web **Urban Routes**. El objetivo principal es validar de principio a fin el flujo de solicitud de un taxi mediante la interfaz de usuario. Las pruebas simulan el comportamiento real, cubriendo acciones como:
-* Establecer la ruta (origen y destino).
-* Seleccionar la tarifa "Comfort".
-* Ingresar y validar un número telefónico interceptando el código SMS del servidor.
-* Agregar y enlazar una tarjeta de crédito gestionando el enfoque (focus) de los campos.
-* Incluir un mensaje para el conductor y solicitar extras (manta, pañuelos y helados).
-* Enviar la solicitud de viaje y esperar a que el sistema asigne un conductor.
+Este proyecto contiene un conjunto de pruebas automatizadas E2E (End-to-End) para la aplicación web **Urban Routes**. Las pruebas validan el flujo completo para solicitar un taxi, desde la selección de la ruta hasta la asignación del conductor, utilizando Python, Selenium WebDriver y Pytest.
 
-Este proyecto fue desarrollado como parte de las prácticas de automatización en la formación de Quality Assurance (QA).
+## Funcionalidades Probadas
+* Configuración de la ruta (dirección de origen y destino).
+* Selección de la tarifa "Comfort".
+* Ingreso y validación de número de teléfono mediante simulación de código SMS.
+* Configuración de un nuevo método de pago (Tarjeta de crédito).
+* Adición de mensajes o instrucciones para el conductor.
+* Selección de extras para el viaje (Manta y pañuelos, Helados).
+* Envío de la solicitud de reserva y verificación de la asignación del vehículo.
 
-## Tecnologías y Técnicas Utilizadas
-* **Lenguaje:** Python
-* **Librerías / Frameworks:** Selenium WebDriver, Pytest
-* **Entorno de Desarrollo IDE:** PyCharm
-* **Técnicas de Automatización:**
-  * **Page Object Model (POM):** Separación estructural de la lógica de interacción con la UI (clase `UrbanRoutesPage`) y la lógica de validación (clase `TestUrbanRoutes`) para escalar y mantener el código fácilmente.
-  * **Esperas Explícitas (WebDriverWait):** Sincronización robusta del script con los tiempos de carga de la web, renderizado de botones y aparición de modales mediante Expected Conditions.
-  * **Interceptación de Red:** Captura de registros de rendimiento (Network logs) de Chrome para aislar y extraer códigos SMS generados dinámicamente por la API trasera.
+## Estructura del Proyecto
+* **`main.py`**: Contiene la implementación del patrón *Page Object Model* en la clase `UrbanRoutesPage` (localizadores y métodos de interacción) y la suite de pruebas automatizadas en la clase `TestUrbanRoutes`.
+* **`data.py`**: Archivo de configuración que almacena los datos de prueba como la URL base, direcciones, información de contacto y detalles de pago.
 
-## Instrucciones para ejecutar las pruebas
+## Requisitos Previos
+* Python 3.x
+* Navegador Google Chrome
+* Selenium y Pytest instalados en tu entorno de desarrollo.
 
-1. **Preparar los archivos:**
-   Asegúrate de tener clonado el repositorio y que los archivos `main.py` y `data.py` se encuentren en el directorio raíz.
+## Instalación
 
-2. **Configurar el entorno:**
-   Abre el proyecto en PyCharm. Verifica que tu entorno virtual tenga instaladas las dependencias necesarias. Si no las tienes, instálalas desde la terminal integrada:
+1. Clona este repositorio o descarga los archivos en tu máquina local.
+2. Abre una terminal y navega hasta el directorio donde guardaste los archivos.
+3. Instala las dependencias necesarias ejecutando el siguiente comando:
    ```bash
    pip install selenium pytest
+
+Ejecución de las Pruebas
+Una vez finalizada la instalación de las dependencias, asegúrate de estar ubicado en la carpeta raíz del proyecto en tu terminal. Para correr la suite completa, ejecuta el siguiente comando:
+
+python -m pytest main.py -v
+
+El parámetro -v (verbose) permitirá ver en la consola el progreso detallado y el resultado (PASSED/FAILED) de cada prueba individual.
